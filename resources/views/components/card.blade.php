@@ -19,7 +19,46 @@
 
     <div aria-hidden="true" class="my-5 h-px bg-gradient-to-r from-sky-200 via-slate-200 to-transparent"></div>
 
+    <div class="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+        @if ($buku->gambar_cover)
+            <img src="{{ asset('storage/' . $buku->gambar_cover) }}"
+                alt="Cover {{ $buku->judul }}"
+                class="h-48 w-full object-cover">
+        @else
+            <div class="flex h-48 w-full flex-col items-center justify-center gap-2 bg-slate-100 text-slate-400">
+                <svg class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span class="text-xs font-medium">Belum ada cover</span>
+            </div>
+        @endif
+    </div>
+
+    <p class="text-red-500 font-bold">{{ $buku->genre->name }}</p>
+
     <p class="text-sm leading-7 text-slate-600">
         {{ $buku->deskripsi }}
     </p>
+
+    <div class="mt-auto flex flex-wrap items-center gap-2 pt-4">
+        <a href="{{ route('buku.edit', $buku->id) }}" class="bg-amber-400 hover:bg-amber-500 text-white px-3 py-1.5 text-xs font-bold rounded-lg transition">
+            Edit
+        </a>
+        <form action="{{ route('buku.destroy', $buku->id) }}" method="POST">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg transition">
+                Hapus
+            </button>
+        </form>
+        @if ($buku->gambar_cover)
+            <a href="{{ route('buku.cover.download', $buku->id) }}"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-100">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                Unduh Cover
+            </a>
+        @endif
+    </div>
 </article>
