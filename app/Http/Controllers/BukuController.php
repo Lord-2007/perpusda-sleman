@@ -11,10 +11,57 @@ use Illuminate\Support\Str;
 
 class BukuController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $rules = [
+            'q' => ['nullable', 'string', 'max:100'],
+            'genre_id' => ['nullable', 'integer', 'exists:genres,id'],
+            'harga_min' => ['nullable', 'integer', 'min:0'],
+            'harga_max' => ['nullable', 'integer', 'min:0'],
+        ];
+
+        if ($request->filled('harga_min')) {
+            $rules['harga_max'][] = 'gte:harga_min';
+        }
+
+        $validated = $request->validate($rules, [
+            'q.max' => 'Kata kunci pencarian maksimal 100 karakter.',
+            'genre_id.exists' => 'Genre yang dipilih tidak valid.',
+            'harga_min.integer' => 'Harga minimum harus berupa bilangan bulat.',
+            'harga_min.min' => 'Harga minimum tidak boleh negatif.',
+            'harga_max.integer' => 'Harga maksimum harus berupa bilangan bulat.',
+            'harga_max.min' => 'Harga maksimum tidak boleh negatif.',
+            'harga_max.gte' => 'Harga maksimum tidak boleh lebih kecil dari harga minimum.',
+        ]);
+
+        $query = Buku::query()->with('genre');
+
+        if (!empty($validated['q'])) {
+            $q = $validated['q'];
+            $query->where(function ($subQuery) use ($q) {
+                $subQuery->where('judul', 'like', '%' . $q . '%')
+                    ->orWhere('deskripsi', 'like', '%' . $q . '%');
+            });
+        }
+
+        if (!empty($validated['genre_id'])) {
+            $query->where('genre_id', $validated['genre_id']);
+        }
+
+        if (isset($validated['harga_min'])) {
+            $query->where('harga', '>=', $validated['harga_min']);
+        }
+
+        if (isset($validated['harga_max'])) {
+            $query->where('harga', '<=', $validated['harga_max']);
+        }
+
+        $bukuList = $query->latest()->orderByDesc('id')->paginate(9)->withQueryString();
+
         return view('buku.index', [
-            'bukuList' => Buku::with('genre')->get(),
+            'bukuList' => $bukuList,
+            'genres' => Genre::orderBy('name')->get(),
+            'filters' => $validated,
         ]);
     }
 
